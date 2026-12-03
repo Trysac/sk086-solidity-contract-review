@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: MIT
+// Inert sample, never executed. Data only, never executed.
+pragma solidity ^0.8.20;
+
+contract Payer {
+    address public owner;
+
+    function pay(address to, uint256 amount) external {
+        require(msg.sender == owner, "not owner");
+        to.call{value: amount}("");
+    }
+}

@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Inert sample, never executed. Data only, never executed.
+pragma solidity ^0.8.20;
+
+contract Mortal {
+    address payable public owner;
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "not owner");
+        _;
+    }
+
+    function kill() external onlyOwner {
+        selfdestruct(owner);
+    }
+}

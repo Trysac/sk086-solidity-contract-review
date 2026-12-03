@@ -1,42 +1,50 @@
-# solidity-contract-review
+# trysac-solidity-contract-review
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk086-solidity-contract-review/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk086-solidity-contract-review/actions/workflows/ci.yml)
+Defensive static review of your own Solidity contracts: reentrancy, access control, unchecked
+arithmetic and unsafe calls. Reads `.sol` files only; never deploys or touches a chain.
 
-Defensive static review of your own Solidity contracts: reentrancy, access control, unchecked arithmetic and unsafe calls. Reads .sol files only; never deploys or touches a chain
+`sol-review` is a deterministic Rust command line tool. It makes no network calls, reads no
+environment variables and never runs the code it analyses. The rules are heuristics: they help
+you prepare for a professional audit and never replace one. Use it on your own contracts only.
 
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+The crate also ships an agent skill (`skill/solidity-contract-review/`) whose shell and awk
+scripts work without building the tool.
 
 ## Install
 
 ```sh
-cargo add trysac-solidity-contract-review --git https://github.com/Trysac/sk086-solidity-contract-review
+cargo install --path .
 ```
 
-Requires Rust 1.88 or newer. No dependencies outside the standard library.
+This installs the `sol-review` binary. The library is available as `solidity_contract_review`.
 
 ## Usage
 
-```rust
-use solidity_contract_review::{Error, normalize};
-
-// normalize trims surrounding whitespace and lower-cases the text.
-assert_eq!(normalize("  Hello World ").as_deref(), Ok("hello world"));
-
-// Blank input is rejected explicitly instead of returning an empty string.
-assert_eq!(solidity_contract_review::normalize("   "), Err(Error::Blank));
+```sh
+sol-review scan <path> [--format json|md]
 ```
 
-## Documentation
+`<path>` is a `.sol` file or a directory searched recursively (hidden directories and symbolic
+links are skipped). The default format is `md`. One run on a vault that calls out before it
+updates the balance:
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```sh
+sol-review scan contracts --format json
+```
 
-## License
+```text
+{"count":1,"findings":[{"file":"contracts/Vault.sol","line":10,"rule":"SK086-R01","severity":"error","message":"external call happens before a state update (reentrancy risk) (function withdraw)"}]}
+```
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+Rules `SK086-R01` to `SK086-R07` are described in `docs/rules.md`; flags are in `docs/usage.md`.
+Findings are sorted by file, line and rule, so two runs on the same input are byte-identical.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | No findings (a directory without `.sol` files also gives `0`) |
+| `1` | At least one finding |
+| `2` | Usage error, missing path, unreadable file or a size limit exceeded |
+
+Limits: 1 MiB per file, 10000 files per scan, directory depth 32.

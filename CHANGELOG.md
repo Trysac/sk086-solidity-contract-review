@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add the `sol-review` CLI (`scan <path> [--format json|md]`) with rules SK086-R01 to SK086-R07 for defensive review of your own Solidity contracts, plus the lite and pro agent skills.
 - Initial project structure from the factory utility template.
