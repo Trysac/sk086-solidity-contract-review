@@ -1,6 +1,8 @@
 ---
 name: solidity-contract-review
 description: "Defensive static review of your own Solidity contracts: reentrancy, access control, unchecked arithmetic and unsafe calls. Reads .sol files only; never deploys or touches a chain. Use when reviewing your own Solidity contracts before a deployment or audit."
+metadata:
+  version: "1.0.0"
 ---
 
 # Solidity contract review (lite)
@@ -12,6 +14,14 @@ description: "Defensive static review of your own Solidity contracts: reentrancy
 - External functions lack an access modifier, or arithmetic sits in `unchecked`.
 
 Only for contracts you wrote. Never deploy, sign, query a node or analyse someone else's contract.
+
+## When NOT to use
+
+- Contracts you do not own: the review is defensive and scoped to your own code.
+- A replacement for a professional audit or formal verification: the static scan is a pre-audit check.
+- Deploying or testing on a chain: the skill reads .sol files only and never touches a network.
+- Smart contract languages other than Solidity: the rules do not cover them.
+- Off-chain payment webhooks: use webhook-payment-idempotency-review.
 
 ## Agent flow
 
