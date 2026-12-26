@@ -18,6 +18,18 @@ cargo install --path .
 
 This installs the `sol-review` binary. The library is available as `solidity_contract_review`.
 
+## Use it in an agent
+
+The skill is the folder `skill/solidity-contract-review/`. Copy it to where your agent looks for skills; for Claude Code:
+
+```sh
+git clone --depth 1 https://github.com/Trysac/sk086-solidity-contract-review.git
+mkdir -p ~/.claude/skills
+cp -r sk086-solidity-contract-review/skill/solidity-contract-review ~/.claude/skills/
+```
+
+Start a new session and ask for the task ("Review this contract for reentrancy.") or call it by name: `/solidity-contract-review`.
+
 ## Usage
 
 ```sh
